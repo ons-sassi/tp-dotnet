@@ -1,0 +1,65 @@
+@model tp.ViewModels.MovieDetailsViewModel
+
+@{
+    ViewData["Title"] = "Détails du film";
+}
+
+<h2>@Model.Movie.Name</h2>
+<p><strong>Genre :</strong> @(Model.Movie.Genre?.Name ?? "Non défini")</p>
+<p><strong>Disponible :</strong> @(Model.Movie.IsAvailable ? "Oui" : "Non")</p>
+
+<a asp-action="Index" class="btn btn-secondary mb-3">Retour à la liste</a>
+
+@* Le bouton « Louer » reviendra à l'étape Identity (POST /Rental/Louer/{movieId}) *@
+
+<hr />
+<h3>Avis - note moyenne : @Model.AverageRating.ToString("0.0") / 5</h3>
+
+@if (!Model.ReviewsAvailable)
+{
+    <div class="alert alert-warning">
+        MongoDB est indisponible : les avis ne peuvent pas être chargés.
+    </div>
+}
+@if (TempData["ReviewError"] != null)
+{
+    <div class="alert alert-danger">@TempData["ReviewError"]</div>
+}
+@if (TempData["ReviewSuccess"] != null)
+{
+    <div class="alert alert-success">@TempData["ReviewSuccess"]</div>
+}
+
+@foreach (var review in Model.Reviews)
+{
+    <div class="border rounded p-2 mb-2">
+        <strong>@review.Rating / 5</strong>
+        <span class="text-muted">@review.CustomerName</span>
+        <p>@review.Comment</p>
+        @if (review.Tags.Count > 0)
+        {
+            <small>Étiquettes : @string.Join(", ", review.Tags)</small>
+        }
+    </div>
+}
+
+<h4>Donner un avis</h4>
+<form asp-action="AddReview" asp-route-id="@Model.Movie.Id" method="post">
+    <div class="mb-2">
+        <label asp-for="NewReview.Rating" class="form-label">Note (1 à 5)</label>
+        <input asp-for="NewReview.Rating" type="number" min="1" max="5" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label asp-for="NewReview.Comment" class="form-label">Commentaire</label>
+        <textarea asp-for="NewReview.Comment" class="form-control"></textarea>
+    </div>
+    <div class="mb-2">
+        <label asp-for="NewReview.CustomerName" class="form-label">Nom</label>
+        <input asp-for="NewReview.CustomerName" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label asp-for="NewReview.Language" class="form-label">Langue</label>
+        <input asp-for="NewReview.Language" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-success">Ajouter l'avis</button>
+</form>

@@ -1,0 +1,25 @@
+﻿@model tp.Models.Movie
+
+@{
+    ViewData["Title"] = "Supprimer un film";
+}
+
+<h2>Supprimer ce film ?</h2>
+
+<div class="alert alert-warning">Cette action est définitive.</div>
+
+<dl class="row">
+    <dt class="col-sm-2">Id</dt>
+    <dd class="col-sm-10">@Model.Id</dd>
+
+    <dt class="col-sm-2">Nom</dt>
+    <dd class="col-sm-10">@Model.Name</dd>
+
+    <dt class="col-sm-2">Genre</dt>
+    <dd class="col-sm-10">@(Model.Genre?.Name ?? "Non défini")</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>

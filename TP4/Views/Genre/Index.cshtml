@@ -1,0 +1,32 @@
+﻿@model IEnumerable<Genre>
+
+<h1>Genres</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nouveau genre</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Modifier</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Supprimer</a>
+                </td>
+            </tr>
+        }
+        @if (TempData["GenreError"] != null)
+     {
+    <div class="alert alert-danger">@TempData["GenreError"]</div>
+        }
+    </tbody>
+</table>

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using tp.Data;
 using tp.Repositories;
 using MongoDB.Driver;
+using tp.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
@@ -25,6 +26,10 @@ builder.Services.AddSingleton<IMongoClient>(_ =>
     new MongoClient(builder.Configuration["MongoDb:connectionString"]));
 builder.Services.AddScoped<IMongoDatabase>(sp =>
     sp.GetRequiredService<IMongoClient>().GetDatabase(builder.Configuration["MongoDb:DatabaseName"]));
+
+// I.4 / I.5 : services (toute la logique LINQ est ici)
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IGenreService, GenreService>();
 
 var app = builder.Build();
 

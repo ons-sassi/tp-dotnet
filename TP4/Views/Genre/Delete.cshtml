@@ -1,0 +1,22 @@
+@model tp.Models.Genre
+
+@{
+    ViewData["Title"] = "Supprimer un genre";
+}
+
+<h2 class="mb-3">Supprimer le genre</h2>
+
+@if (TempData["GenreError"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="alert alert-warning">
+    Voulez-vous vraiment supprimer le genre <strong>@Model.Name</strong> ? Cette action est définitive.
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Supprimer</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+</form>

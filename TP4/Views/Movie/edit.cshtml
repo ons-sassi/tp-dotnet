@@ -1,0 +1,39 @@
+﻿@model tp.ViewModels.MovieGenreViewModel
+
+@{
+    ViewData["Title"] = "Modifier un film";
+}
+
+<h2>Modifier le film</h2>
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Edit" asp-route-id="@Model.Movie.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Movie.Id" />
+
+            <div class="mb-3">
+                <label asp-for="Movie.Name" class="form-label">Nom</label>
+                <input asp-for="Movie.Name" class="form-control" />
+                <span asp-validation-for="Movie.Name" class="text-danger"></span>
+                <input type="hidden" asp-for="Movie.IsAvailable" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Movie.GenreId" class="form-label">Genre</label>
+                <select asp-for="Movie.GenreId"
+                        asp-items="@(new SelectList(Model.Genres, "Id", "Name", Model.Movie.GenreId))"
+                        class="form-select">
+                </select>
+                <span asp-validation-for="Movie.GenreId" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
