@@ -1,0 +1,20 @@
+@model tp.ViewModels.RentalHistoryItemVm
+
+@{
+    ViewData["Title"] = "Détails de la location";
+}
+
+<h2 class="mb-3">Location n° @Model.Id</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Film</dt>
+    <dd class="col-sm-9">@Model.Title</dd>
+
+    <dt class="col-sm-3">Loué le</dt>
+    <dd class="col-sm-9">@Model.RentedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+
+    <dt class="col-sm-3">Retour</dt>
+    <dd class="col-sm-9">@(Model.ReturnedAt?.ToString("dd/MM/yyyy HH:mm") ?? "Pas encore rendu")</dd>
+</dl>
+
+<a asp-action="MesLocations" class="btn btn-outline-secondary">Retour</a>
