@@ -15,18 +15,23 @@ public class RentalService : IRentalService
     private readonly IUnitOfWork<RentalDbContext> _uowLocation;
     private readonly IUnitOfWork<CatalogueDbContext> _uowCatalogue;
 
+    // Q10 (démonstration) : pause entre la lecture du film et son écriture,
+    // pour rendre la fenêtre de concurrence observable. 0 = comportement normal.
+    private readonly int _delaiDemoSecondes;
 
     public RentalService(IGenericRepository<Rental, RentalDbContext> locations,
                          IGenericRepository<Customer, RentalDbContext> clients,
                          IMovieRepository films,
                          IUnitOfWork<RentalDbContext> uowLocation,
-                         IUnitOfWork<CatalogueDbContext> uowCatalogue)
+                         IUnitOfWork<CatalogueDbContext> uowCatalogue,
+                         IConfiguration config)
     {
         _locations = locations;
         _clients = clients;
         _films = films;
         _uowLocation = uowLocation;
         _uowCatalogue = uowCatalogue;
+        _delaiDemoSecondes = config.GetValue("Demo:RentDelaySeconds", 0);
     }
 
     // ligne brute lue dans la base location (sans le titre du film)
@@ -154,6 +159,9 @@ public class RentalService : IRentalService
         if (!film.IsAvailable)
             return ServiceResult.Fail("Désolé, ce film est déjà en location.");
 
+        // Q10 : élargit la fenêtre « lecture -> écriture » (désactivé par défaut)
+        if (_delaiDemoSecondes > 0)
+            await Task.Delay(TimeSpan.FromSeconds(_delaiDemoSecondes));
 
         // étape 1 (catalogue) : film indisponible.
         // Q10 : si un autre client a loué le film entre-temps, la version a changé
