@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using tp.Data;
 using tp.Repositories;
+using MongoDB.Driver;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
@@ -14,6 +15,16 @@ builder.Services.AddDbContext<RentalDbContext>(options =>
 // I.2 : repository générique (TContext = la base de l'entité, cf. Q1) + Unit of Work (Q2)
 builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
 builder.Services.AddScoped(typeof(IUnitOfWork<>), typeof(UnitOfWork<>));
+
+// I.3 : repositories spécifiques
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+
+// MongoDB (avis) : client unique, base par requête
+builder.Services.AddSingleton<IMongoClient>(_ =>
+    new MongoClient(builder.Configuration["MongoDb:connectionString"]));
+builder.Services.AddScoped<IMongoDatabase>(sp =>
+    sp.GetRequiredService<IMongoClient>().GetDatabase(builder.Configuration["MongoDb:DatabaseName"]));
 
 var app = builder.Build();
 
