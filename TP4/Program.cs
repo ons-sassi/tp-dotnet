@@ -31,6 +31,9 @@ builder.Services.AddScoped<IMongoDatabase>(sp =>
 builder.Services.AddScoped<IMovieService, MovieService>();
 builder.Services.AddScoped<IGenreService, GenreService>();
 
+// I.6 : service qui traverse les deux contextes
+builder.Services.AddScoped<IRentalService, RentalService>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

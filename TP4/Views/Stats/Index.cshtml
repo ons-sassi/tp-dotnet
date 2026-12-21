@@ -1,0 +1,48 @@
+@using tp.Models
+@using tp.ViewModels
+@{
+    ViewData["Title"] = "Statistiques";
+    var r4 = (PagedResult<Movie>)ViewBag.Requete4;
+}
+
+<h2 class="my-3">Requêtes LINQ</h2>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card"><div class="card-body">
+            <h5>4. Disponibles en Science-fiction (page 1)</h5>
+            <p class="small text-muted">@r4.TotalCount résultat(s)</p>
+            <ul>@foreach (var m in r4.Items) { <li>@m.Name</li> }</ul>
+            <h6>4 bis. Même requête avec ToList() trop tôt</h6>
+            <ul>@foreach (Movie m in ViewBag.Requete4Bad) { <li>@m.Name</li> }</ul>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-body">
+            <h5>5. Liste (projection)</h5>
+            <ul>@foreach (MovieListItemVm m in ViewBag.Liste) { <li>@m.Name — @m.GenreName — @(m.IsAvailable ? "dispo" : "loué")</li> }</ul>
+            <h5>6. Films par genre</h5>
+            <ul>@foreach (GenreCountVm g in ViewBag.ParGenre) { <li>@g.GenreName : @g.MovieCount</li> }</ul>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-body">
+            <h5>7. Recherche « in »</h5>
+            <ul>@foreach (Movie m in ViewBag.Recherche) { <li>@m.Name</li> }</ul>
+            <h5>8. Science-fiction supprimable ?</h5>
+            <p>@(ViewBag.PeutSupprimer ? "Oui" : "Non (contient des films)")</p>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-body">
+            <h5>9. 3 dernières locations du client 1</h5>
+            <ul>@foreach (RentalHistoryItemVm r in ViewBag.Dernieres) { <li>@r.Title — @r.RentedAt.ToString("dd/MM HH:mm")</li> }</ul>
+            <h5>10. Films les plus loués</h5>
+            <ul>@foreach (MostRentedMovieVm m in ViewBag.PlusLoues) { <li>@m.Title : @m.RentalCount</li> }</ul>
+            <h5>11. Jamais loués</h5>
+            <ul>@foreach (Movie m in ViewBag.JamaisLoues) { <li>@m.Name</li> }</ul>
+            <h5>12. Moyenne de locations par client</h5>
+            <p>@(((double)ViewBag.Moyenne).ToString("0.00"))</p>
+        </div></div>
+    </div>
+</div>
