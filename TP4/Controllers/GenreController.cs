@@ -6,6 +6,7 @@ using tp.Services;
 namespace tp.Controllers;
 
 // toute la gestion des genres est réservée à l'administrateur
+[Authorize(Roles = "Admin")]
 public class GenreController : Controller
 {
     private readonly IGenreService _genres;

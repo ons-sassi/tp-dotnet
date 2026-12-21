@@ -5,6 +5,7 @@ using tp.Services;
 namespace tp.Controllers;
 
 // Page de démonstration des requêtes LINQ avancées (I.4 n°4 et I.5 n°5 à 12)
+[Authorize(Roles = "Admin")]
 public class StatsController : Controller
 {
     private readonly IMovieService _films;

@@ -20,6 +20,7 @@ public class MovieController : Controller
 
     // ===================== Consultation (accès libre) =====================
 
+    [AllowAnonymous]
     public async Task<IActionResult> Index(string sortOrder = "id", int page = 1, int pageSize = 5)
     {
         var pageFilms = await _films.GetPagedAsync(sortOrder, page, pageSize);
@@ -35,6 +36,7 @@ public class MovieController : Controller
         return View(vm);
     }
 
+    [AllowAnonymous]
     public async Task<IActionResult> Details(int id)
     {
         var vm = await _films.GetDetailsAsync(id);
@@ -45,12 +47,14 @@ public class MovieController : Controller
 
     // ===================== Gestion du catalogue (Admin) =====================
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Create()
     {
         return View(await PreparerFormulaireAsync(new Movie()));
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(MovieGenreViewModel vm)
@@ -65,6 +69,7 @@ public class MovieController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -74,6 +79,7 @@ public class MovieController : Controller
         return View(await PreparerFormulaireAsync(film));
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, [Bind("Id,Name,GenreId", Prefix = "Movie")] Movie saisie)
@@ -91,6 +97,7 @@ public class MovieController : Controller
         return View(await PreparerFormulaireAsync(saisie));
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Delete(int id)
     {
@@ -100,6 +107,7 @@ public class MovieController : Controller
         return View(film);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -110,6 +118,7 @@ public class MovieController : Controller
 
     // ===================== Avis (utilisateur connecté) =====================
 
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddReview(int id, [Bind(Prefix = "NewReview")] MovieReview avis)
