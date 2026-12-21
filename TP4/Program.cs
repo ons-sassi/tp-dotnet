@@ -1,55 +1,84 @@
 using Microsoft.EntityFrameworkCore;
 using tp.Data;
-using tp.Repositories;
-using MongoDB.Driver;
 using tp.Services;
+using tp.Repositories;
+using tp.Models;
+using MongoDB.Driver;
+using Microsoft.AspNetCore.Identity;
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
-
-// deux bases PostgreSQL : catalogue (films, genres) et location (clients, locations)
-builder.Services.AddDbContext<CatalogueDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddDbContext<RentalDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection2")));
-
-// I.2 : repository générique (TContext = la base de l'entité, cf. Q1) + Unit of Work (Q2)
+// Add services to the container.
+builder.Services.AddScoped<RentalService>();
 builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
-builder.Services.AddScoped(typeof(IUnitOfWork<>), typeof(UnitOfWork<>));
-
-// I.3 : repositories spécifiques
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IRentalService, RentalService>();
+builder.Services.AddScoped<IGenreService, GenreService>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+builder.Services.AddScoped(typeof(IUnitOfWork<>), typeof(UnitOfWork<>)); 
+builder.Services.AddControllersWithViews();
+builder.Services.AddDbContext<CatalogueDbContext>(options =>
+ options.UseNpgsql(
+ builder.Configuration.GetConnectionString("DefaultConnection")));
+ builder.Services.AddDbContext<RentalDbContext>(options =>
+ options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection2")));
+ // identity
+builder.Services.AddDbContext<AppIdentityDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("IdentityConnection")));
 
-// MongoDB (avis) : client unique, base par requête
+builder.Services.AddDefaultIdentity<ApplicationUser>(o => o.SignIn.RequireConfirmedAccount = false)
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AppIdentityDbContext>();
+
+builder.Services.Configure<IdentityOptions>(o =>
+{
+    o.Password.RequiredLength = 8;
+    o.Password.RequireDigit = true;
+    o.Password.RequireUppercase = true;
+    o.Password.RequireLowercase = true;
+    o.Password.RequireNonAlphanumeric = false;
+});
+
+builder.Services.AddRazorPages();
+/*
+MongoDB configuration
+
+*/
 builder.Services.AddSingleton<IMongoClient>(_ =>
     new MongoClient(builder.Configuration["MongoDb:connectionString"]));
+
 builder.Services.AddScoped<IMongoDatabase>(sp =>
     sp.GetRequiredService<IMongoClient>().GetDatabase(builder.Configuration["MongoDb:DatabaseName"]));
-
-// I.4 / I.5 : services (toute la logique LINQ est ici)
-builder.Services.AddScoped<IMovieService, MovieService>();
-builder.Services.AddScoped<IGenreService, GenreService>();
-
-// I.6 : service qui traverse les deux contextes
-builder.Services.AddScoped<IRentalService, RentalService>();
-
 var app = builder.Build();
 
+// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
+
 app.UseHttpsRedirection();
 app.UseRouting();
+
+app.UseAuthentication();
 app.UseAuthorization();
 
+
+
 app.MapStaticAssets();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+app.MapRazorPages();
 
+using (var scope = app.Services.CreateScope())
+{
+    await IdentitySeeder.SeedAsync(scope.ServiceProvider);
+}
 app.Run();
