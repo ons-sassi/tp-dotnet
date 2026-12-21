@@ -1,0 +1,37 @@
+@model tp.Models.ViewModels.MovieGenreViewModel
+
+@{
+    ViewData["Title"] = "Ajouter un film";
+}
+
+<h2 class="mt-3">Ajouter un film</h2>
+<hr />
+
+<div class="row">
+    <div class="col-lg-5">
+        <form asp-action="Create" method="post">
+            <div class="mb-3">
+                <label asp-for="Movie.Name" class="form-label">Titre</label>
+                <input asp-for="Movie.Name" class="form-control" />
+                <span asp-validation-for="Movie.Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Movie.GenreId" class="form-label">Genre</label>
+                <select asp-for="Movie.GenreId"
+                        asp-items="@(new SelectList(Model.Genres, "Id", "Name", Model.Movie.GenreId))"
+                        class="form-select">
+                    <option value="">-- Sélectionner un genre --</option>
+                </select>
+                <span asp-validation-for="Movie.GenreId" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Ajouter</button>
+            <a asp-action="Index" class="btn btn-link">Retour au catalogue</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,17 @@
+@model IEnumerable<Genre>
+
+@{
+    ViewData["Title"] = "Genres";
+}
+
+<div class="d-flex justify-content-between align-items-center my-3">
+    <h2 class="m-0">Genres de films</h2>
+    <a asp-action="Create" class="btn btn-success">+ Ajouter un genre</a>
+</div>
+
+<ul class="list-group">
+    @foreach (var genre in Model)
+    {
+        <li class="list-group-item">@genre.Name</li>
+    }
+</ul>

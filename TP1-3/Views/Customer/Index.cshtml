@@ -1,0 +1,39 @@
+@model IEnumerable<tp.Models.Customer>
+
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<div class="d-flex justify-content-between align-items-center my-3">
+    <h2 class="m-0">Nos clients</h2>
+    <a asp-action="Create" class="btn btn-success">+ Nouveau client</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Aucun client pour le moment.</p>
+}
+else
+{
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Nom</th>
+                <th>E-mail</th>
+                <th>Abonnement</th>
+                <th class="text-center">Remise</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var client in Model)
+            {
+                <tr>
+                    <td>@client.Name</td>
+                    <td>@(client.Email ?? "-")</td>
+                    <td>@client.MembershipType?.Name</td>
+                    <td class="text-center">@client.MembershipType?.DiscountPercent %</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

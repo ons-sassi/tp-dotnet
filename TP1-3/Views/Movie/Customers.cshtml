@@ -1,0 +1,24 @@
+@model tp.Models.ViewModels.MovieCustomerViewModel
+
+@{
+    ViewData["Title"] = "Clients du film";
+}
+
+<h2 class="mt-3">@Model.Movie.Name</h2>
+<p class="text-muted">Clients ayant loué ce film :</p>
+
+@if (Model.Customers.Count == 0)
+{
+    <p class="fst-italic">Aucun client n'a encore loué ce film.</p>
+}
+else
+{
+    <ul class="list-group" style="max-width: 400px">
+        @foreach (var client in Model.Customers)
+        {
+            <li class="list-group-item">@client.Name</li>
+        }
+    </ul>
+}
+
+<a asp-action="Details" asp-route-id="@Model.Movie.Id" class="btn btn-link px-0 mt-3">&larr; Retour au film</a>

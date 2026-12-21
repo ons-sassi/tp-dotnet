@@ -1,0 +1,78 @@
+@model tp.Models.ViewModels.ViewIndexModel
+
+@{
+    ViewData["Title"] = "Catalogue";
+}
+
+<div class="d-flex justify-content-between align-items-center my-3">
+    <h2 class="m-0">Catalogue des films</h2>
+    <a asp-action="Create" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nouveau film
+    </a>
+</div>
+
+<table class="table table-hover align-middle border">
+    <thead class="table-secondary">
+        <tr>
+            <th style="width:80px">
+                <a asp-action="Index" asp-route-sortOrder="@Model.NextSort("id")"
+                   asp-route-pageSize="@Model.PageSize" class="link-dark">#</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@Model.NextSort("name")"
+                   asp-route-pageSize="@Model.PageSize" class="link-dark">Titre</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@Model.NextSort("genre")"
+                   asp-route-pageSize="@Model.PageSize" class="link-dark">Genre</a>
+            </th>
+            <th>Statut</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var film in Model.Movies)
+        {
+            <tr>
+                <td>@film.Id</td>
+                <td><a asp-action="Details" asp-route-id="@film.Id">@film.Name</a></td>
+                <td>@(film.Genre?.Name ?? "—")</td>
+                <td>
+                    @if (film.IsAvailable)
+                    {
+                        <span class="badge bg-success">Disponible</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Loué</span>
+                    }
+                </td>
+                <td class="text-end">
+                    <a asp-action="Edit" asp-route-id="@film.Id" class="btn btn-sm btn-light" title="Modifier">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@film.Id" class="btn btn-sm btn-light text-danger" title="Supprimer">
+                        <i class="bi bi-trash3"></i>
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-between align-items-center">
+    <small class="text-muted">@Model.TotalCount film(s) — page @Model.Page sur @Math.Max(Model.TotalPages, 1)</small>
+
+    <div class="btn-group">
+        <a class="btn btn-outline-secondary btn-sm @(Model.HasPrevious ? "" : "disabled")"
+           asp-action="Index"
+           asp-route-page="@(Model.Page - 1)"
+           asp-route-sortOrder="@Model.SortOrder"
+           asp-route-pageSize="@Model.PageSize">&laquo; Précédent</a>
+        <a class="btn btn-outline-secondary btn-sm @(Model.HasNext ? "" : "disabled")"
+           asp-action="Index"
+           asp-route-page="@(Model.Page + 1)"
+           asp-route-sortOrder="@Model.SortOrder"
+           asp-route-pageSize="@Model.PageSize">Suivant &raquo;</a>
+    </div>
+</div>
